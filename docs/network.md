@@ -58,3 +58,11 @@ ZERO 3E 側（192.168.50.2/24 固定、DHCP なし）は Mac に依存しない�
 - 確認済み: Windows から `ssh jf9som@192.168.50.2 hostname` が成功（`radxa-zero3`）。初回接続で ZERO 3E のホスト鍵が Windows の `known_hosts` に登録された。
 - 注意: 鍵にパスフレーズがないため、Windows の `pc` アカウントに入れる人は ZERO 3E にも入れる。使えなくするには、`authorized_keys` の `windows-fujitsu-to-zero3e` の行を削除する。
 - バックアップ対象外: `authorized_keys` は GitHub のバックアップ対象外（復元は `ssh-copy-id` や上の方法で再登録）。公開鍵はこの文書の上記フィンガープリントで照合できる。秘密鍵はこのリポジトリに含めない。
+
+## 追記（2026-11-29）: GPD（Ubuntu、`gpd-linux`）の SSH 公開鍵を ZERO 3E に追加
+- 状況: GPD の有線 LAN は `192.168.50.1/24` に設定済みで HackRF の動作を確認（ユーザー確認）。ZERO 3E は GPD に直結のため Mac から届かず、鍵がなくて GPD から SSH で入れなかった（`poweroff` ができない）。
+- GPD（Mac の `ssh GPD-MicroPC` で入れる）に ed25519 鍵を新規作成（`~/.ssh/id_ed25519`、**パスフレーズなし**、コメント `gpd-linux-to-zero3e`、フィンガープリント `SHA256:gO7JD41fZIkMYJ2u3U/ncg9InUeEjvUl+/brAXLaeE0`）。GPD の既存の他の鍵（kagoya 関連）には触れていない。
+- 公開鍵を、ZERO 3E の `~/.ssh/authorized_keys` に 1 行追加（**GPD を中継**し、Mac の鍵で入って追記：`ssh -J GPD-MicroPC jf9som@192.168.50.2`。権限 600 のまま。登録は Mac・Windows・GPD の 3 本）。
+- 確認済み: GPD から `ssh jf9som@192.168.50.2` が成功（`radxa-zero3`）。初回接続で ZERO 3E のホスト鍵が GPD の `known_hosts` に登録された。
+- `poweroff` には `sudo` のパスワード入力が必要（ZERO 3E の `jf9som`）。ユーザー自身が入力する。
+- 注意: 鍵にパスフレーズがないため、GPD の `sadatoshi` アカウントに入れる人は ZERO 3E にも入れる。無効にするには `authorized_keys` の `gpd-linux-to-zero3e` の行を削除。`authorized_keys` は GitHub のバックアップ対象外。秘密鍵はリポジトリに含めない。
